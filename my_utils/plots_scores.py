@@ -318,9 +318,10 @@ def topbottom_figures(frame,scores,segments,deciles,save):
                                       bins=10,draw_bars="rates",axes=ax)
             ax.set(title=LABELS[name],ylabel="Observed conversion",xlabel="Score percentile")
         save(fig,"baseline_decile_rates")
-    cols = (len(scores)+1)//2
+    n_scores = scores.shape[1]
+    cols = (n_scores + 1) // 2
     fig,axes = plt.subplots(2,cols,figsize=(13,5.4),layout="constrained",sharex=True)
-    if len(scores) % 2:
+    if n_scores % 2:
         axes.flat[-1].remove()
     size = segment_size(len(frame),.1)
     for ax,(name,values) in zip(axes.flat,scores.items()):

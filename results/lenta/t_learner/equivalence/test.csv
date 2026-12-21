@@ -1,0 +1,10 @@
+score,variant,n,different_average_ranks,reversals_beyond_tolerance,tied_excess
+RD,100 RD,137406,0,0,12542
+RD,RD cubed,137406,0,0,12542
+RR,risk ratio,137406,0,0,12542
+RR,log risk ratio,137406,0,0,12542
+RR,symmetric,137406,0,0,12542
+LOR,OR,137406,0,0,12542
+LOR,Yule Q,137406,0,0,12542
+NG,log complement ratio,137406,0,0,12542
+Cohen's h,signed Hellinger,137406,0,0,12542

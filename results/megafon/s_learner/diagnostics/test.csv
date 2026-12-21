@@ -1,0 +1,8 @@
+score,clipped_p0,clipped_p1,undefined_raw,raw_ties,clipped_ties,tie_change_common,positive,zero,negative,tied_at_cutoff
+absolute,0,0,0,0,0,0,81173,0,38827,False
+relative,0,0,0,0,0,0,81173,0,38827,False
+log_odds_ratio,0,0,0,0,0,0,81173,0,38827,False
+normalized_gain,0,0,0,0,0,0,81173,0,38827,False
+cohens_h,0,0,0,0,0,0,81173,0,38827,False
+baseline_weighted_uplift,0,0,0,0,0,0,81173,0,38827,False
+geometric_mean_uplift,0,0,0,0,0,0,81173,0,38827,False
