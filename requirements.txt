@@ -1,0 +1,13 @@
+catboost==1.2.8
+matplotlib==3.10.0
+numpy==2.0.2
+pandas==2.2.2
+tqdm==4.67.1
+optuna==4.6.0
+scikit-learn==1.6.1
+scikit-uplift==0.5.1
+scipy==1.14.1
+pyarrow==19.0.1
+jupyterlab==4.3.5
+nbconvert==7.16.6
+ipykernel==6.29.5
