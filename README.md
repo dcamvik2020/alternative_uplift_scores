@@ -7,6 +7,8 @@ Code repository for the paper *"Evaluating Alternative Treatment Effect Scores i
 - `1_score_functions.ipynb` - Theoretical comparison of uplift score functions
 - `2_lenta.ipynb` and `3_megafon.ipynb` - Original training and experiments for Lenta and MegaFon
 - `4_lenta_scores.ipynb` and `5_megafon_scores.ipynb` - Score comparison on the Lenta and MegaFon datasets using the same analysis code
+- `extra_analysis.py` - Payouts, calibration, audience changes and simultaneous intervals in section 7 of both dataset notebooks
+- `6_simulation.ipynb` and `simulation.py` - Independent experiment with known effects in two synthetic scenarios
 - `my_utils/` - Utilities from the first paper and functions for the score comparison
 - `experiments_results/` - Saved models and Optuna artifacts from the first paper
 - `results/` - Probability cache, diagnostics, figures and paper tables
@@ -56,7 +58,7 @@ For a short run set `ITERATIONS = 50` in either notebook. Short runs write to `r
 
 All paths below start at the repository root. Notebooks 4 and 5 create the output directories automatically. Replace `<dataset>` with `lenta` or `megafon` and `<learner>` with `s_learner` or `t_learner`. For example, the Lenta S-learner metrics are saved in `results/lenta/s_learner/metrics/test.csv`. Short runs use `results/quick/<iterations>/<dataset>/<learner>/` for the same files.
 
-Each dataset and learner combination produces three main tables, giving twelve tables in total.
+Sections 1–6 produce three main tables for each dataset and learner combination, giving twelve original tables in total.
 
 | File | Contents |
 |---|---|
@@ -82,3 +84,20 @@ If either arm is absent, both uplift metrics are undefined. Zero control convers
 Overlap matrices, segment composition, deciles, clipping and tie counts, metadata and figures are stored in separate subdirectories of `results/<dataset>/<learner>/`. Notebook previews are in English.
 
 Notebook 1 saves one CSV alongside each figure. The `heatmaps`, `fixed_rd` and `fixed_baseline` files give the seven scores for each probability pair. The `contours` file lists ordered vertices grouped by score, level and segment. The `local_weights` file gives the weights by control probability, with separate columns for gains `(+)` and losses `(-)` for BWU and GMU. Score properties and ranking checks are saved separately in `results/theory/properties/`.
+
+## Additional analysis for the revised paper
+
+The paper and the new analysis call relative uplift **RL**. Sections 1–6 keep **RR** for the same score. For an event worth V and a payout c per treated conversion, γ = c/V. At fixed coverage, the rule `D-la(γ)` ranks by `p1 - p0 - γ/(1 - γ) * p0`. It equals RD at zero payout. Profit is measured in units of V per 100 contacts, before fixed contact costs, assuming unchanged conversion rates.
+
+With the two prediction caches for a dataset in `results/predictions/`, run **only section 7** of its notebook from the project root. If missing, run the imports and section 1 first. The files under `scores/` omit assignment and observed outcomes. The extra block never loads or trains a model. Equivalent commands are
+
+```bash
+python extra_analysis.py results/predictions --name lenta --B 5000
+python extra_analysis.py results/predictions --name megafon --B 5000
+```
+
+In `results/<dataset>/extra/`, `baseline.csv` gives the random-selection benchmark. `metrics.csv` and `diff_vs_RD.csv` give estimates and paired comparisons. `campaign.csv` evaluates the payout rule at its matching payout. `break_even.csv` describes where RL and RD cross. `calibration.csv`, `lor.csv` and `swapped.csv` describe calibration by baseline decile, rounded log-odds concentration and observed effects among entering and leaving customers.
+
+The extra analysis uses the same resampling scheme and random streams as section 4. It obtains both conversion rates directly for each selected group. `paired.parquet` stores aggregate treated conversion and uplift for the seven original rules, including the observed sample at replicate 0. Once both datasets are ready, the second run writes `results/summary/simultaneous.csv`. The simultaneous intervals cover 24 uplift contrasts per coverage, 16 RL profit contrasts per coverage and 24 profit contrasts per positive payout at 10% coverage. Extra rules have pointwise intervals only. For a short run use `--B 50` or `EXTRA_ITERATIONS = 50` in both notebooks. Short runs are isolated under `results/quick/50/seed_42/`.
+
+Run **notebook 6 once**, independently of notebooks 4 and 5. It trains CatBoost models on simulated data only. It also evaluates the exact probabilities. Use `REPEATS = 2` for a check or 20 for the paper. Full outputs are in `results/simulation/`. Set `REUSE = False` to regenerate the simulation. Under a fixed budget the unit is additional events per 100 eligible customers.

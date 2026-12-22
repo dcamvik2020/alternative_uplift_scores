@@ -211,7 +211,6 @@ _*
 catboost_info/
 git_work.ipynb
 .test-packages/
-results/predictions/
 results/quick/
 results/**/*_ru.png
 results/retrained*/
