@@ -1,6 +1,10 @@
-# Evaluating Alternative Treatment Effect Scores in Uplift Modeling
+# Selecting a Customer Ranking Rule in Uplift Modeling When Conversions Trigger Payouts
 
-Code repository for the paper *"Evaluating Alternative Treatment Effect Scores in Uplift Modeling"*. The experiments compare how different score functions rank customers given the same treatment and control probabilities from CatBoost S- and T-learners. The models and training notebooks come from [Uplift Modeling Revisited: From Absolute to Relative Perspective](https://github.com/dcamvik2020/relative_uplift_paradigm).
+Code and results for the paper *Selecting a Customer Ranking Rule in Uplift Modeling When Conversions Trigger Payouts*.
+
+How should a campaign select customers when every conversion after contact triggers a payout? We compare seven ranking rules and a payout-dependent rule using the same CatBoost S- and T-learner predictions on Lenta and MegaFon. At fixed coverage, we estimate incremental profit from observed conversion rates under hypothetical payouts. A separate simulation with known treatment effects also compares the expected number of incremental conversions under a fixed payout budget.
+
+The fitted models and training notebooks come from [Uplift Modeling Revisited: From Absolute to Relative Perspective](https://github.com/dcamvik2020/relative_uplift_paradigm).
 
 ## Repository Structure
 
@@ -20,6 +24,7 @@ Code repository for the paper *"Evaluating Alternative Treatment Effect Scores i
 - Normalized Qini AUC, absolute and relative uplift at 10%, 20% and 30% coverage
 - Spearman correlations, audience overlap, conversion rates and decile plots
 - Pointwise 95% bootstrap intervals for each metric and its paired difference from RD
+- Profit per 100 contacts, payout thresholds and simultaneous intervals for selected comparisons with RD
 
 ## Ranking rules
 
@@ -85,9 +90,9 @@ Overlap matrices, segment composition, deciles, clipping and tie counts, metadat
 
 Notebook 1 saves one CSV alongside each figure. The `heatmaps`, `fixed_rd` and `fixed_baseline` files give the seven scores for each probability pair. The `contours` file lists ordered vertices grouped by score, level and segment. The `local_weights` file gives the weights by control probability, with separate columns for gains `(+)` and losses `(-)` for BWU and GMU. Score properties and ranking checks are saved separately in `results/theory/properties/`.
 
-## Additional analysis for the revised paper
+## Payouts and campaign budgets
 
-The paper and the new analysis call relative uplift **RL**. Sections 1–6 keep **RR** for the same score. For an event worth V and a payout c per treated conversion, γ = c/V. At fixed coverage, the rule `D-la(γ)` ranks by `p1 - p0 - γ/(1 - γ) * p0`. It equals RD at zero payout. Profit is measured in units of V per 100 contacts, before fixed contact costs, assuming unchanged conversion rates.
+The paper and section 7 of the dataset notebooks call relative uplift **RL**. Sections 1–6 keep **RR** for the same score. For an event worth V and a payout c per treated conversion, γ = c/V. At fixed coverage, the rule `D-la(γ)` ranks by `p1 - p0 - γ/(1 - γ) * p0`. It equals RD at zero payout. Profit is measured in units of V per 100 contacts, before fixed contact costs, assuming unchanged conversion rates.
 
 With the two prediction caches for a dataset in `results/predictions/`, run **only section 7** of its notebook from the project root. If missing, run the imports and section 1 first. The files under `scores/` omit assignment and observed outcomes. The extra block never loads or trains a model. Equivalent commands are
 
@@ -96,7 +101,9 @@ python extra_analysis.py results/predictions --name lenta --B 5000
 python extra_analysis.py results/predictions --name megafon --B 5000
 ```
 
-In `results/<dataset>/extra/`, `baseline.csv` gives the random-selection benchmark. `metrics.csv` and `diff_vs_RD.csv` give estimates and paired comparisons. `campaign.csv` evaluates the payout rule at its matching payout. `break_even.csv` describes where RL and RD cross. `calibration.csv`, `lor.csv` and `swapped.csv` describe calibration by baseline decile, rounded log-odds concentration and observed effects among entering and leaving customers.
+In `results/<dataset>/extra/`, `baseline.csv` gives the random-selection benchmark. `metrics.csv` and `diff_vs_RD.csv` give estimates and paired comparisons. `campaign.csv` evaluates the payout rule at its matching payout. Compare the `profit` column across rules at the same learner, coverage and payout. The `diff`, `lo` and `hi` columns refer to differences from RD. They do not give an interval for BWU versus the payout rule.
+
+`break_even.csv` describes where RL and RD cross. `calibration.csv`, `lor.csv` and `swapped.csv` describe calibration by baseline decile, the distribution of rounded log odds ratios and observed effects among customers entering and leaving the selected group.
 
 The extra analysis uses the same resampling scheme and random streams as section 4. It obtains both conversion rates directly for each selected group. `paired.parquet` stores aggregate treated conversion and uplift for the seven original rules, including the observed sample at replicate 0. Once both datasets are ready, the second run writes `results/summary/simultaneous.csv`. The simultaneous intervals cover 24 uplift contrasts per coverage, 16 RL profit contrasts per coverage and 24 profit contrasts per positive payout at 10% coverage. Extra rules have pointwise intervals only. For a short run use `--B 50` or `EXTRA_ITERATIONS = 50` in both notebooks. Short runs are isolated under `results/quick/50/seed_42/`.
 
